@@ -25,6 +25,8 @@ pip install -e .
 
 - `parse_lerobot.py` – minimal, stand-alone reader for LeRobot **v2.x** datasets.
 - `convert_lerobot.py` – convert a local LeRobot dataset from **v2.1** to **v3.0**, the format expected by current versions of the `lerobot` package.
+- `parse_mcap.py` – inspect MCAP recordings (schemas, channels, message counts, sample decodes).
+- `convert_mcap_to_lerobot.py` – convert MCAP recordings to a LeRobot **v3.0** dataset.
 
 ## Convert a v2.1 dataset to v3.0
 
@@ -86,6 +88,40 @@ convert-lerobot --input-dir data/agibot_2026
 
 ```bash
 python parse_lerobot.py
+```
+
+## Inspect MCAP recordings
+
+`parse_mcap.py` prints a summary of one or more MCAP files, including channels, schemas, message counts, and decoded sample messages.
+
+```bash
+python parse_mcap.py data/gen_robot/*.mcap
+```
+
+## Convert MCAP recordings to LeRobot v3.0
+
+`convert_mcap_to_lerobot.py` turns a directory of `.mcap` files into a LeRobot **v3.0** dataset. Each robot in each file becomes one episode.
+
+```bash
+python convert_mcap_to_lerobot.py data/gen_robot --output-dir data/gen_robot_lerobot
+```
+
+By default it uses:
+
+- `observation.state`: 21D (eef_pose 7D + magnetic_encoder 1D + base_link pose 7D + downsampled IMU 6D)
+- `action`: 7D (next-timestep eef_pose)
+- `observation.images.cam0`: RGB video decoded from the h264 camera stream
+
+You can override the task string:
+
+```bash
+python convert_mcap_to_lerobot.py data/gen_robot -t "Pick and place the object."
+```
+
+After installing the package, the tool is also available as a console script:
+
+```bash
+convert-mcap-to-lerobot data/gen_robot --output-dir data/gen_robot_lerobot
 ```
 
 ## Development
